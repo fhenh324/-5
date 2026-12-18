@@ -1,0 +1,25 @@
+{
+  "name": "cn-lens",
+  "version": "1.0.0",
+  "description": "Поиск товаров по фото на китайских площадках",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.cnlens.app",
+    "productName": "CN Lens",
+    "files": ["main.js", "www/**/*"],
+    "win": { "target": "portable" }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  }
+}
