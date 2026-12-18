@@ -1,1 +1,2 @@
-{ "appId": "com.cnlens.app", "appName": "CN Lens", "webDir": "www" }
+{ "appId": "com.cnlens.app", "appName": "CN Lens", "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } } }
