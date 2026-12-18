@@ -180,23 +180,28 @@ $("#det").innerHTML=pairs.length?`<h2>Характеристики</h2><div clas
 catch(e){$("#det").innerHTML="";toast(e.message||"Не удалось загрузить")}$("#cmore").disabled=false}
 
 /* ---------- поиск ---------- */
-function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1200/Math.max(i.width,i.height));const c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.85))};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
+function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height));const c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 async function add(files){for(const f of [...files].filter(f=>f.type.startsWith("image/"))){if(imgs.length>=3){toast("Максимум 3 фото");break}imgs.push(await shrink(f))}renderT()}
 function renderT(){$("#thumbs").innerHTML=imgs.map((s,i)=>`<div class="th"><img src="${s}"><i data-x="${i}">×</i></div>`).join("")}
-let ctl=null;
-function call(body,ms=280000){ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
-return fetch("https://api.apify.com/v2/acts/apivault_labs~1688-image-search/run-sync-get-dataset-items?token="+encodeURIComponent(S.tok),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl.signal}).finally(()=>clearTimeout(t))}
-async function search(){if(!S.tok){toast("Сначала вставь Apify token в настройках");$("#dlg").showModal();return}
-if(!imgs.length){toast("Добавь фото");return}
-$("#go").disabled=true;$("#spin").style.display="block";$("#resWrap").style.display="none";let s=0;$("#sec").textContent=0;const iv=setInterval(()=>$("#sec").textContent=++s,1000);
-try{const base={marketplace:S.mp,maxResults:+S.max||10};
+function call(body,ms=280000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+return fetch("https://api.apify.com/v2/acts/apivault_labs~1688-image-search/run-sync-get-dataset-items?token="+encodeURIComponent(S.tok),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal}).finally(()=>clearTimeout(t))}
+let lastKey="";
+function hk(){const s=imgs.map(x=>x.length+x.slice(-200,-100)+x.slice(2000,2100)).join("|");let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+"_"+S.mp+"_"+S.max}
+async function one(mp){const base={marketplace:mp,maxResults:+S.max||10};
 let r=await call({...base,imagesBase64:imgs.map(x=>x.split(",")[1])});
 if(r.status===400)r=await call({...base,imagesBase64:imgs});
 if(!r.ok)throw new Error(r.status===401?"Неверный token (401)":r.status===403?"403: запусти актор вручную и разреши доступ":r.status===408?"Сервис не ответил вовремя, попробуй ещё раз":"Ошибка "+r.status);
-const d=await r.json();last=(Array.isArray(d)?d:[]).map(norm).filter(x=>x.img||x.t);
-$("#resWrap").style.display="block";$("#csv").style.display=last.length?"":"none";render();
-if(last.length){hist.unshift({ts:Date.now(),n:last.length,mp:S.mp,thumb:await thumb(imgs[0]),items:last.slice(0,60)});hist=hist.slice(0,12);sv("cnl_hist",hist)}
-translateItems(last)}catch(e){toast(e.name==="AbortError"?"Поиск занял слишком долго — попробуй ещё раз или поставь 5 результатов":(e.message||"Ошибка сети"))}
+const d=await r.json();return(Array.isArray(d)?d:[]).map(norm).filter(x=>x.img||x.t)}
+async function search(){if(!S.tok){toast("Сначала вставь Apify token в настройках");$("#dlg").showModal();return}
+if(!imgs.length){toast("Добавь фото");return}
+const key=hk(),hit=hist.find(x=>x.key===key&&Date.now()-x.ts<864e5);
+if(hit&&lastKey!==key){lastKey=key;last=hit.items;$("#resWrap").style.display="block";$("#csv").style.display="";render();translateItems(last);toast("Из кэша, мгновенно. Нажми ещё раз, чтобы искать заново");return}
+lastKey=key;
+$("#go").disabled=true;$("#spin").style.display="block";$("#resWrap").style.display="none";last=[];$("#csv").style.display="none";let s=0;$("#sec").textContent=0;const iv=setInterval(()=>$("#sec").textContent=++s,1000);
+const mps=S.mp==="both"?["1688","taobao"]:[S.mp];const errs=[];
+await Promise.all(mps.map(async mp=>{try{const it=await one(mp);last=last.concat(it);$("#resWrap").style.display="block";$("#csv").style.display=last.length?"":"none";render();translateItems(it)}catch(e){errs.push(e.name==="AbortError"?"Поиск занял слишком долго, попробуй ещё раз или поставь 5 результатов":(e.message||"Ошибка сети"))}}));
+if(last.length){hist=hist.filter(x=>x.key!==key);hist.unshift({key,ts:Date.now(),n:last.length,mp:S.mp,thumb:await thumb(imgs[0]),items:last.slice(0,60)});hist=hist.slice(0,12);sv("cnl_hist",hist)}
+if(errs.length)toast(errs[0]);else if(!last.length){$("#resWrap").style.display="block";render()}
 clearInterval(iv);$("#go").disabled=false;$("#spin").style.display="none"}
 function thumb(src){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=56;const k=Math.max(56/i.width,56/i.height);c.getContext("2d").drawImage(i,(56-i.width*k)/2,(56-i.height*k)/2,i.width*k,i.height*k);res(c.toDataURL("image/jpeg",.6))};i.onerror=()=>res("");i.src=src})}
 function csv(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["Название","Перевод","Цена ¥","Цена ₽","Мин. заказ","Магазин","Площадка","Ссылка"].map(q).join(",")].concat(shown.map(x=>[x.t,x.tr,x.p,rubOf(x),x.moq,x.shop,x.mp,x.url].map(q).join(",")));
