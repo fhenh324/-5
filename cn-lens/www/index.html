@@ -117,7 +117,7 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const D={autopdd:"1",theme:"dark",accent:"mono",cust:"",ff:"sans",size:"16",r:"16",cols:"norm",view:"grid",photo:"bw",rub:"1",shop:"1",moq:"1",autotr:"1",rate:"12",mp:"1688",max:10,tok:""};
+const D={tbv:0,autopdd:"1",theme:"dark",accent:"mono",cust:"",ff:"sans",size:"16",r:"16",cols:"norm",view:"grid",photo:"bw",rub:"1",shop:"1",moq:"1",autotr:"1",rate:"12",mp:"1688",max:10,tok:""};
 let S={...D},pdd=[],pa=[],imgs=[],last=[],shown=[],cur=null,fav=[],hist=[],tc={};
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -203,12 +203,18 @@ const base={marketplace:mp,maxResults:+S.max||10};
 let r=await call({...base,imagesBase64:imgs.map(x=>x.split(",")[1])});
 if(r.status===400)r=await call({...base,imagesBase64:imgs});
 await chk(r);const d=await r.json();return(Array.isArray(d)?d:[]).map(norm).filter(x=>x.img||x.t)}
-async function oneTaobao(){const A="dev00~taobao-reverse-image-search",num=Math.min(50,+S.max||10);
-let r=await call({imageBase64:imgs[0].split(",")[1],num},280000,A);
-if(r.status===400)r=await call({imageBase64:imgs[0],num},280000,A);
-await chk(r);const d=await r.json();const rows=[];
-(Array.isArray(d)?d:[]).forEach(x=>{if(x&&Array.isArray(x.products))x.products.forEach(p=>rows.push(p));else if(x&&x.success===false)throw new Error(x.error||"Taobao: сервис вернул ошибку");else rows.push(x)});
-return rows.map(p=>{const n=norm(p);n.mp="Taobao";return n}).filter(x=>x.img||x.t)}
+async function oneTaobao(){const A="dev00~taobao-reverse-image-search",num=Math.min(50,+S.max||10),du=imgs[0],raw=du.split(",")[1];
+const V=[{imageBase64:raw,num},{imageBase64:du,num},{imageUrl:du,num},{imageBase64:raw}];
+const order=[0,1,2,3];const pf=+S.tbv||0;if(pf>0&&pf<4)order.unshift(...order.splice(pf,1));
+let lastErr="сервис вернул ошибку";
+for(const i of order){const r=await call(V[i],280000,A);
+if(!r.ok){let e;try{await chk(r)}catch(x){e=x}lastErr=e.message;if(r.status===400||r.status===422)continue;throw e}
+const d=await r.json();const rows=[];let bad=null;
+(Array.isArray(d)?d:[]).forEach(x=>{if(x&&Array.isArray(x.products))x.products.forEach(q=>rows.push(q));else if(x&&x.success===false)bad=x.error||x.message||"ошибка";else if(x)rows.push(x)});
+if(bad&&!rows.length){lastErr=String(bad);continue}
+if(S.tbv!==i){S.tbv=i;save()}
+return rows.map(q=>{const n=norm(q);n.mp="Taobao";return n}).filter(x=>x.img||x.t)}
+throw new Error("Taobao: "+lastErr+" (пробовал 4 формата передачи фото)")}
 async function search(){if(!S.tok){toast("Сначала вставь Apify token в настройках");$("#dlg").showModal();return}
 if(!imgs.length){toast("Добавь фото");return}
 const key=hk(),hit=hist.find(x=>x.key===key&&Date.now()-x.ts<864e5);
