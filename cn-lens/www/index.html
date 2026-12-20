@@ -55,7 +55,7 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 .hi{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:8px;background:var(--card);cursor:pointer}.hi img{width:54px;height:54px;border-radius:10px;object-fit:cover}.hi small{color:var(--mut);display:block}
 </style></head><body><div class="wrap">
 <header><div class="logo">CN<span>/</span>LENS</div><button class="ic" id="setBtn" aria-label="Настройки">⚙</button></header>
-<nav class="tabs"><button class="on" data-tab="s">Поиск</button><button data-tab="f">★ Избранное</button><button data-tab="h">История</button><button data-tab="t">Перевод</button></nav>
+<nav class="tabs"><button class="on" data-tab="s">Поиск</button><button data-tab="f">★ Избранное</button><button data-tab="h">История</button><button data-tab="t">Перевод</button><button data-tab="p">Pinduoduo</button></nav>
 
 <section id="tab-s">
 <h1>Найди вещь по фото.</h1><p class="sub">Результаты с ценами и переводом появятся прямо здесь.</p>
@@ -64,17 +64,25 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 <input type="file" id="file" accept="image/*" multiple hidden></div>
 <div id="thumbs"></div>
 <div class="row"><button class="btn p" id="go">Найти товар</button><button class="btn" id="csv" style="display:none">Скачать CSV</button></div>
+<div id="err" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);white-space:pre-wrap;word-break:break-word;font-size:.85rem"></div>
 <div class="spin" id="spin"><span id="spt">Ищу…</span> <b id="sec">0</b> с<br><small>обычно 20–120 секунд</small></div>
 <div id="resWrap" style="display:none"><h2 id="rt">Результаты</h2>
 <div class="flt"><select id="sort"><option value="relevance">Сначала похожие</option><option value="price_asc">Дешевле</option><option value="price_desc">Дороже</option></select>
 <input type="number" id="pmin" placeholder="¥ от"><input type="number" id="pmax" placeholder="¥ до"><input type="text" id="ftxt" placeholder="Слово в названии"></div>
 <div class="res" id="res"></div></div>
+<div id="aWrap" style="display:none"><h2 id="aT">Pinduoduo</h2><div class="res" id="aRes"></div></div>
 <h2>Открыть в других площадках</h2>
 <div class="pl"><a href="#" data-o="https://www.dewu.com/">Poizon</a><a href="#" data-o="https://mobile.yangkeduo.com/">Pinduoduo</a><a href="#" data-o="https://www.goofish.com/">Xianyu</a><a href="#" data-o="https://lens.google.com/">Google Lens</a></div>
 </section>
 
 <section id="tab-f" hidden><h1>Избранное</h1><p class="sub">Товары, которые ты отметил звёздочкой.</p><div class="res" id="favRes"></div></section>
 <section id="tab-h" hidden><h1>История</h1><p class="sub">Прошлые поиски. Нажми, чтобы открыть результаты.</p><div id="hist"></div></section>
+<section id="tab-p" hidden><h1>Pinduoduo</h1><p class="sub">Pinduoduo не ищет по фото, поэтому здесь поиск по словам. Можно писать по-русски, перевод на китайский автоматический.</p>
+<div class="row" style="margin-top:0"><input type="text" id="pq" placeholder="Например: серая толстовка оверсайз" style="flex:1"><button class="btn p" id="pgo">Найти</button></div>
+<small id="pkw" style="color:var(--mut);display:block;margin-top:8px"></small>
+<div id="perr" style="display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);white-space:pre-wrap;word-break:break-word;font-size:.85rem"></div>
+<div class="spin" id="pspin">Ищу на Pinduoduo… до 2 минут</div>
+<div class="res" id="pRes" style="margin-top:16px"></div></section>
 <section id="tab-t" hidden><h1>Переводчик</h1><p class="sub">Китайский ⇄ русский.</p>
 <div class="seg" id="dir"><button data-v="ru" class="on">中文 → Русский</button><button data-v="zh-CN">Русский → 中文</button></div>
 <div class="set"><textarea id="tin" placeholder="Вставь текст…"></textarea></div>
@@ -92,6 +100,7 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 <div class="set"><label>Переводить названия на русский</label><div class="seg" data-k="autotr"><button data-v="1">Да</button><button data-v="0">Нет</button></div></div>
 <div class="set"><label>Курс: рублей за 1 юань</label><input type="number" id="rate" step="0.1" min="0"></div>
 <div class="set"><label>Цена в рублях в карточке</label><div class="seg" data-k="rub"><button data-v="1">Да</button><button data-v="0">Нет</button></div></div>
+<div class="set"><label>После поиска по фото искать похожее на Pinduoduo</label><div class="seg" data-k="autopdd"><button data-v="1">Да</button><button data-v="0">Нет</button></div></div>
 <h2>Внешний вид</h2>
 <div class="set"><label>Тема</label><div class="seg" data-k="theme"><button data-v="light">Белая</button><button data-v="dark">Чёрная</button><button data-v="auto">Авто</button></div></div>
 <div class="set"><label>Акцент</label><div class="seg" data-k="accent"><button data-v="mono">Ч/Б</button><button data-v="red">Красный</button><button data-v="blue">Синий</button><button data-v="green">Зелёный</button><button data-v="orange">Оранж</button></div></div>
@@ -108,8 +117,8 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const D={theme:"dark",accent:"mono",cust:"",ff:"sans",size:"16",r:"16",cols:"norm",view:"grid",photo:"bw",rub:"1",shop:"1",moq:"1",autotr:"1",rate:"12",mp:"1688",max:10,tok:""};
-let S={...D},imgs=[],last=[],shown=[],cur=null,fav=[],hist=[],tc={};
+const D={autopdd:"1",theme:"dark",accent:"mono",cust:"",ff:"sans",size:"16",r:"16",cols:"norm",view:"grid",photo:"bw",rub:"1",shop:"1",moq:"1",autotr:"1",rate:"12",mp:"1688",max:10,tok:""};
+let S={...D},pdd=[],pa=[],imgs=[],last=[],shown=[],cur=null,fav=[],hist=[],tc={};
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 Object.assign(S,ld("cnlens2",{}),ld("cnlens3",{}));fav=ld("cnl_fav",[]);hist=ld("cnl_hist",[]);tc=ld("cnl_tc",{});
@@ -134,12 +143,12 @@ async function trOne(t,to="ru"){return (await trList([t.replace(/\n/g," ")],to))
 async function translateItems(arr){if(S.autotr!=="1")return;
 for(const x of arr)if(x.t&&!x.tr&&tc[x.t])x.tr=tc[x.t];
 const need=arr.filter(x=>x.t&&!x.tr&&cjk(x.t));
-for(let i=0;i<need.length;i+=8){const ch=need.slice(i,i+8);const o=await trList(ch.map(x=>x.t.replace(/\s+/g," ")),"ru");ch.forEach((x,k)=>{if(o[k]){x.tr=o[k];tc[x.t]=o[k]}});render();renderFav()}
+for(let i=0;i<need.length;i+=8){const ch=need.slice(i,i+8);const o=await trList(ch.map(x=>x.t.replace(/\s+/g," ")),"ru");ch.forEach((x,k)=>{if(o[k]){x.tr=o[k];tc[x.t]=o[k]}});render();renderFav();renderPdd();renderPa()}
 const keys=Object.keys(tc);if(keys.length>400)keys.slice(0,keys.length-400).forEach(k=>delete tc[k]);sv("cnl_tc",tc)}
 
 /* ---------- данные ---------- */
 const pick=(o,ks)=>{for(const k of ks){const v=o[k];if(v!==undefined&&v!==null&&v!==""&&typeof v!=="object")return v}return""};
-function norm(o){return{t:pick(o,["title","subject","name","productTitle"]),tr:"",p:pick(o,["priceCny","price","priceCNY","listedPrice","minPrice"]),img:pick(o,["imageUrl","image","imgUrl","mainImage","picUrl","thumbnail"]),url:pick(o,["canonicalProductUrl","productUrl","url","link","detailUrl","itemUrl"]),shop:pick(o,["shopName","sellerName","supplier","shop","companyName","seller"]),moq:pick(o,["minimumOrderQuantity","moq","minOrder","minimumOrder"]),mp:pick(o,["marketplace","source","platform"]),sales:pick(o,["sales","sold","soldCount","salesCount","reportedSales"]),loc:pick(o,["location","sellerLocation","province","city"]),rate:pick(o,["shopRating","rating","tradeScore"])}}
+function norm(o){return{t:pick(o,["title","subject","name","productTitle"]),tr:"",p:pick(o,["groupPriceCny","wholesalePriceCny","priceCny","price","priceCNY","listedPrice","minPrice"]),img:pick(o,["imageUrl","thumbUrl","hdThumbUrl","image","imgUrl","mainImage","picUrl","thumbnail"]),url:pick(o,["goodsUrl","canonicalProductUrl","productUrl","url","link","detailUrl","itemUrl"]),shop:pick(o,["supplierName","shopName","sellerName","supplier","shop","companyName","seller"]),moq:pick(o,["minOrderQty","minimumOrderQuantity","moq","minOrder","minimumOrder"]),mp:pick(o,["marketplace","source","platform"]),sales:pick(o,["sales","sold","soldCount","salesCount","reportedSales"]),loc:pick(o,["location","sellerLocation","province","city"]),rate:pick(o,["shopRating","rating","tradeScore"])}}
 const num=v=>{const n=parseFloat(String(v).replace(/[^\d.]/g,""));return isNaN(n)?null:n};
 const rubOf=it=>{const n=num(it.p);return n?Math.round(n*parseFloat(S.rate||12)).toLocaleString("ru")+" ₽":""};
 const key=it=>it.url||it.img;const isFav=it=>fav.some(f=>key(f)===key(it));
@@ -153,21 +162,21 @@ const s=$("#sort").value;if(s==="price_asc")a.sort((x,y)=>(num(x.p)??1e12)-(num(
 function render(){shown=filtered();$("#rt").textContent="Найдено: "+shown.length+(shown.length!==last.length?" из "+last.length:"");$("#res").innerHTML=shown.map((x,i)=>cardHTML(x,i,"s")).join("")||"<p>Ничего не найдено</p>"}
 function renderFav(){$("#favRes").innerHTML=fav.map((x,i)=>cardHTML(x,i,"f")).join("")||"<p style='color:var(--mut)'>Пока пусто. Нажми ☆ на карточке товара.</p>"}
 function renderHist(){$("#hist").innerHTML=hist.map((h,i)=>`<div class="hi" data-h="${i}"><img src="${h.thumb||""}" alt=""><div><b>${h.n} товаров</b><small>${new Date(h.ts).toLocaleString("ru")} · ${esc(h.mp)}</small></div></div>`).join("")||"<p style='color:var(--mut)'>Поисков пока не было.</p>"}
-function toggleFav(it){const k=key(it);if(isFav(it))fav=fav.filter(f=>key(f)!==k);else fav.unshift(it);sv("cnl_fav",fav);render();renderFav()}
+function toggleFav(it){const k=key(it);if(isFav(it))fav=fav.filter(f=>key(f)!==k);else fav.unshift(it);sv("cnl_fav",fav);render();renderFav();renderPdd();renderPa()}
 function openCard(it){cur=it;const url=it.url;
 $("#cbody").innerHTML=`<img class="big" id="cimg" referrerpolicy="no-referrer" src="${esc(it.img)}" alt=""><div class="gal" id="gal"></div>
 <div class="pr">${it.p!==""?"¥"+esc(it.p):"—"} ${rubOf(it)?`<span style="font-size:1rem;color:var(--mut);font-weight:400">≈ ${rubOf(it)}</span>`:""}</div>
 <div style="font-weight:600;margin:6px 0">${esc(it.tr||it.t)}</div>${it.tr?`<small style="color:var(--mut)">${esc(it.t)}</small>`:""}
 <div class="kv">${[["Площадка",it.mp],["Минимальный заказ",it.moq?it.moq+" шт.":""],["Магазин",it.shop],["Город / регион",it.loc],["Рейтинг",it.rate],["Продажи",it.sales]].filter(r=>r[1]).map(r=>`<span>${r[0]}</span><span>${esc(r[1])}</span>`).join("")}</div>
 <div id="det"></div>
-<div class="row"><button class="btn p" id="copen">Открыть на сайте</button><button class="btn" id="cfav">${isFav(it)?"★ В избранном":"☆ В избранное"}</button><button class="btn" id="ccopy">Копировать ссылку</button><button class="btn" id="cmore">Подробнее</button></div>`;
+<div class="row"><button class="btn p" id="copen">Открыть на сайте</button><button class="btn" id="cfav">${isFav(it)?"★ В избранном":"☆ В избранное"}</button><button class="btn" id="ccopy">Копировать ссылку</button><button class="btn" id="cpdd">Искать на Pinduoduo</button><button class="btn" id="cmore">Подробнее</button></div>`;
 $("#copen").onclick=()=>url?window.open(url,"_blank"):toast("У товара нет ссылки");
 $("#cfav").onclick=()=>{toggleFav(it);$("#cfav").textContent=isFav(it)?"★ В избранном":"☆ В избранное"};
 $("#ccopy").onclick=()=>{navigator.clipboard.writeText(url||"").then(()=>toast("Ссылка скопирована"),()=>toast("Не получилось скопировать"))};
-$("#cmore").onclick=()=>details(it);$("#card").showModal();
+$("#cmore").onclick=()=>details(it);$("#cpdd").onclick=()=>{$("#card").close();go("p");$("#pq").value=((it.t||"").match(/[\u3400-\u9fff]+/g)||[]).join("").slice(0,12)||(it.tr||it.t||"").slice(0,30);searchPdd()};$("#card").showModal();
 if(!it.tr&&S.autotr==="1"&&it.t)translateItems([it]).then(()=>{if(cur===it&&it.tr)openCardKeep(it)})}
 function openCardKeep(it){const y=$("#card").scrollTop;openCard.call(null,it);$("#card").scrollTop=y}
-async function details(it){if(!it.url){toast("Нет ссылки на товар");return}if(!S.tok){toast("Нужен Apify token");return}
+async function details(it){if(/taobao|pinduoduo/i.test(it.mp||"")){toast("Для этой площадки подробности недоступны");return}if(!it.url){toast("Нет ссылки на товар");return}if(!S.tok){toast("Нужен Apify token");return}
 $("#cmore").disabled=true;$("#det").innerHTML="<p style='color:var(--mut)'>Загружаю подробности… до 2 минут</p>";
 try{const r=await call({operation:"product_details",productUrls:[it.url],maxDetailProducts:1,maxImagesPerProduct:12,maxVariantsPerProduct:20});if(!r.ok)throw new Error("Ошибка "+r.status);
 const d=await r.json();const row=(Array.isArray(d)?d[0]:d)||{};const det=row.details||row;
@@ -183,29 +192,57 @@ catch(e){$("#det").innerHTML="";toast(e.message||"Не удалось загру
 function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height));const c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 async function add(files){for(const f of [...files].filter(f=>f.type.startsWith("image/"))){if(imgs.length>=3){toast("Максимум 3 фото");break}imgs.push(await shrink(f))}renderT()}
 function renderT(){$("#thumbs").innerHTML=imgs.map((s,i)=>`<div class="th"><img src="${s}"><i data-x="${i}">×</i></div>`).join("")}
-function call(body,ms=280000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
-return fetch("https://api.apify.com/v2/acts/apivault_labs~1688-image-search/run-sync-get-dataset-items?token="+encodeURIComponent(S.tok),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal}).finally(()=>clearTimeout(t))}
+function call(body,ms=280000,actor="apivault_labs~1688-image-search"){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+return fetch("https://api.apify.com/v2/acts/"+actor+"/run-sync-get-dataset-items?token="+encodeURIComponent(S.tok),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c.signal}).finally(()=>clearTimeout(t))}
 let lastKey="";
 function hk(){const s=imgs.map(x=>x.length+x.slice(-200,-100)+x.slice(2000,2100)).join("|");let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h+"_"+S.mp+"_"+S.max}
-async function one(mp){const base={marketplace:mp,maxResults:+S.max||10};
+async function chk(r){if(r.ok)return;let m="";try{const tx=await r.text();try{const j=JSON.parse(tx);m=(j.error&&(j.error.message||j.error.type))||j.error||tx}catch(e){m=tx}}catch(e){}
+throw new Error((r.status===401?"Неверный token (401)":r.status===403?"403: запусти актор вручную и разреши доступ":r.status===408?"Сервис не ответил вовремя, попробуй ещё раз":"Ошибка "+r.status)+(m?": "+String(m).slice(0,400):""))}
+async function one(mp){if(mp==="taobao")return oneTaobao();
+const base={marketplace:mp,maxResults:+S.max||10};
 let r=await call({...base,imagesBase64:imgs.map(x=>x.split(",")[1])});
 if(r.status===400)r=await call({...base,imagesBase64:imgs});
-if(!r.ok)throw new Error(r.status===401?"Неверный token (401)":r.status===403?"403: запусти актор вручную и разреши доступ":r.status===408?"Сервис не ответил вовремя, попробуй ещё раз":"Ошибка "+r.status);
-const d=await r.json();return(Array.isArray(d)?d:[]).map(norm).filter(x=>x.img||x.t)}
+await chk(r);const d=await r.json();return(Array.isArray(d)?d:[]).map(norm).filter(x=>x.img||x.t)}
+async function oneTaobao(){const A="dev00~taobao-reverse-image-search",num=Math.min(50,+S.max||10);
+let r=await call({imageBase64:imgs[0].split(",")[1],num},280000,A);
+if(r.status===400)r=await call({imageBase64:imgs[0],num},280000,A);
+await chk(r);const d=await r.json();const rows=[];
+(Array.isArray(d)?d:[]).forEach(x=>{if(x&&Array.isArray(x.products))x.products.forEach(p=>rows.push(p));else if(x&&x.success===false)throw new Error(x.error||"Taobao: сервис вернул ошибку");else rows.push(x)});
+return rows.map(p=>{const n=norm(p);n.mp="Taobao";return n}).filter(x=>x.img||x.t)}
 async function search(){if(!S.tok){toast("Сначала вставь Apify token в настройках");$("#dlg").showModal();return}
 if(!imgs.length){toast("Добавь фото");return}
 const key=hk(),hit=hist.find(x=>x.key===key&&Date.now()-x.ts<864e5);
-if(hit&&lastKey!==key){lastKey=key;last=hit.items;$("#resWrap").style.display="block";$("#csv").style.display="";render();translateItems(last);toast("Из кэша, мгновенно. Нажми ещё раз, чтобы искать заново");return}
+if(hit&&lastKey!==key){lastKey=key;last=hit.items;$("#resWrap").style.display="block";$("#csv").style.display="";render();translateItems(last);autoPdd();toast("Из кэша, мгновенно. Нажми ещё раз, чтобы искать заново");return}
 lastKey=key;
-$("#go").disabled=true;$("#spin").style.display="block";$("#resWrap").style.display="none";last=[];$("#csv").style.display="none";let s=0;$("#sec").textContent=0;const iv=setInterval(()=>$("#sec").textContent=++s,1000);
+$("#err").style.display="none";$("#aWrap").style.display="none";$("#go").disabled=true;$("#spin").style.display="block";$("#resWrap").style.display="none";last=[];$("#csv").style.display="none";let s=0;$("#sec").textContent=0;const iv=setInterval(()=>$("#sec").textContent=++s,1000);
 const mps=S.mp==="both"?["1688","taobao"]:[S.mp];const errs=[];
 await Promise.all(mps.map(async mp=>{try{const it=await one(mp);last=last.concat(it);$("#resWrap").style.display="block";$("#csv").style.display=last.length?"":"none";render();translateItems(it)}catch(e){errs.push(e.name==="AbortError"?"Поиск занял слишком долго, попробуй ещё раз или поставь 5 результатов":(e.message||"Ошибка сети"))}}));
 if(last.length){hist=hist.filter(x=>x.key!==key);hist.unshift({key,ts:Date.now(),n:last.length,mp:S.mp,thumb:await thumb(imgs[0]),items:last.slice(0,60)});hist=hist.slice(0,12);sv("cnl_hist",hist)}
-if(errs.length)toast(errs[0]);else if(!last.length){$("#resWrap").style.display="block";render()}
-clearInterval(iv);$("#go").disabled=false;$("#spin").style.display="none"}
+if(errs.length){toast("Ошибка, подробности под кнопкой");$("#err").style.display="block";$("#err").textContent=errs.join("\n")}else{$("#err").style.display="none";if(!last.length){$("#resWrap").style.display="block";render()}}
+autoPdd();clearInterval(iv);$("#go").disabled=false;$("#spin").style.display="none"}
 function thumb(src){return new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=c.height=56;const k=Math.max(56/i.width,56/i.height);c.getContext("2d").drawImage(i,(56-i.width*k)/2,(56-i.height*k)/2,i.width*k,i.height*k);res(c.toDataURL("image/jpeg",.6))};i.onerror=()=>res("");i.src=src})}
 function csv(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["Название","Перевод","Цена ¥","Цена ₽","Мин. заказ","Магазин","Площадка","Ссылка"].map(q).join(",")].concat(shown.map(x=>[x.t,x.tr,x.p,rubOf(x),x.moq,x.shop,x.mp,x.url].map(q).join(",")));
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}));a.download="cn-lens.csv";a.click()}
+
+function renderPdd(){$("#pRes").innerHTML=pdd.map((x,i)=>cardHTML(x,i,"p")).join("")}
+async function searchPdd(){const raw=$("#pq").value.trim();if(!raw){toast("Введи, что искать");return}
+if(!S.tok){toast("Сначала вставь Apify token в настройках");$("#dlg").showModal();return}
+$("#perr").style.display="none";$("#pgo").disabled=true;$("#pspin").style.display="block";pdd=[];renderPdd();
+try{let kw=raw;if(!cjk(kw)){kw=await trOne(kw,"zh-CN");$("#pkw").textContent="Запрос на китайском: "+kw}else $("#pkw").textContent="";
+const r=await call({keyword:kw,maxItems:Math.min(50,+S.max||10)},280000,"automation-lab~pinduoduo-products-scraper");await chk(r);
+const d=await r.json();const rows=[];(Array.isArray(d)?d:[]).forEach(x=>{if(x&&Array.isArray(x.products))x.products.forEach(q=>rows.push(q));else rows.push(x)});
+pdd=rows.map(q=>{const n=norm(q);n.mp="Pinduoduo";return n}).filter(x=>x.img||x.t);renderPdd();translateItems(pdd);
+if(!pdd.length)toast("Ничего не нашлось, попробуй другое слово")}
+catch(e){$("#perr").style.display="block";$("#perr").textContent=e.name==="AbortError"?"Поиск занял слишком долго, попробуй ещё раз":(e.message||"Ошибка сети")}
+$("#pgo").disabled=false;$("#pspin").style.display="none"}
+
+async function pddFetch(kw){const r=await call({keyword:kw,maxItems:Math.min(50,+S.max||10)},280000,"automation-lab~pinduoduo-products-scraper");await chk(r);const d=await r.json();const rows=[];(Array.isArray(d)?d:[]).forEach(x=>{if(x&&Array.isArray(x.products))x.products.forEach(q=>rows.push(q));else rows.push(x)});return rows.map(q=>{const n=norm(q);n.mp="Pinduoduo";return n}).filter(x=>x.img||x.t)}
+function renderPa(){$("#aRes").innerHTML=pa.map((x,i)=>cardHTML(x,i,"a")).join("")}
+async function autoPdd(){if(S.autopdd!=="1")return;const top=last.find(x=>cjk(x.t||""));if(!top)return;
+const kw=(top.t.match(/[\u3400-\u9fff]+/g)||[]).join("").slice(0,12);if(!kw)return;
+$("#aWrap").style.display="block";$("#aT").textContent="Pinduoduo: ищу похожее по «"+kw+"»…";pa=[];renderPa();
+try{pa=await pddFetch(kw);renderPa();$("#aT").textContent="Pinduoduo: похожее по названию лучшего результата ("+pa.length+")";translateItems(pa)}
+catch(e){$("#aT").textContent="Pinduoduo: не получилось. "+(e.message||"")}}
 
 /* ---------- события ---------- */
 $("#pick").onclick=()=>$("#file").click();$("#file").onchange=e=>add(e.target.files);$("#go").onclick=search;$("#csv").onclick=csv;
@@ -213,11 +250,11 @@ const dz=$("#drop");["dragover","dragenter"].forEach(v=>dz.addEventListener(v,e=
 dz.addEventListener("drop",e=>add(e.dataTransfer.files));document.addEventListener("paste",e=>{if(document.activeElement.tagName==="TEXTAREA"||document.activeElement.tagName==="INPUT")return;add([...(e.clipboardData||{}).files||[]])});
 $("#thumbs").onclick=e=>{const x=e.target.dataset.x;if(x!==undefined){imgs.splice(+x,1);renderT()}};
 ["#sort","#pmin","#pmax","#ftxt"].forEach(s=>$(s).addEventListener("input",render));
-function cardClick(arr){return e=>{const c=e.target.closest(".it");if(!c)return;const it=(c.dataset.s==="s"?shown:fav)[+c.dataset.i];if(!it)return;if(e.target.closest("[data-fav]"))toggleFav(it);else openCard(it)}}
-$("#res").onclick=cardClick();$("#favRes").onclick=cardClick();
+function cardClick(arr){return e=>{const c=e.target.closest(".it");if(!c)return;const it=({s:shown,f:fav,p:pdd,a:pa}[c.dataset.s]||[])[+c.dataset.i];if(!it)return;if(e.target.closest("[data-fav]"))toggleFav(it);else openCard(it)}}
+$("#res").onclick=cardClick();$("#favRes").onclick=cardClick();$("#pRes").onclick=cardClick();$("#aRes").onclick=cardClick();$("#pgo").onclick=searchPdd;$("#pq").onkeydown=e=>{if(e.key==="Enter")searchPdd()};
 $("#hist").onclick=e=>{const h=e.target.closest(".hi");if(!h)return;last=hist[+h.dataset.h].items;go("s");$("#resWrap").style.display="block";$("#csv").style.display="";render();translateItems(last)};
 $("#cclose").onclick=()=>$("#card").close();
-function go(t){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));["s","f","h","t"].forEach(x=>$("#tab-"+x).hidden=x!==t);if(t==="f")renderFav();if(t==="h")renderHist()}
+function go(t){$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));["s","f","h","t","p"].forEach(x=>$("#tab-"+x).hidden=x!==t);if(t==="f")renderFav();if(t==="h")renderHist()}
 $(".tabs").onclick=e=>{const t=e.target.dataset.tab;if(t)go(t)};
 let dirv="ru";$("#dir").onclick=e=>{const v=e.target.dataset.v;if(!v)return;dirv=v;$$("#dir button").forEach(b=>b.classList.toggle("on",b.dataset.v===v))};
 $("#tgo").onclick=async()=>{const t=$("#tin").value.trim();if(!t)return;$("#tout").textContent="…";try{$("#tout").textContent=await trOne(t,dirv)}catch(e){$("#tout").textContent="Не удалось перевести — проверь интернет"}};
